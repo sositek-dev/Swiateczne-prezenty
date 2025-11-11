@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Świąteczne losowanie prezentów 🎄</title>
+  <style>
+    :root {
+      --red: #b91c1c;
+      --red-dark: #7f1d1d;
+      --gold: #facc15;
+      --green: #065f46;
+      --bg: #020817;
+      --white: #f9fafb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: radial-gradient(circle at top, #1f2937 0%, #020817 55%, #020617 100%);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* delikatny "śnieg" */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -40px;
+      left: 0;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.14) 1px, transparent 0),
+        radial-gradient(circle, rgba(255,255,255,0.10) 1px, transparent 0),
+        radial-gradient(circle, rgba(255,255,255,0.18) 1px, transparent 0);
+      background-size: 180px 180px, 240px 240px, 300px 300px;
+      background-position: 0 0, 40px 80px, 120px 40px;
+      opacity: 0.4;
+      animation: snow 26s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes snow {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(120px); }
+    }
+
+    .container {
+      position: relative;
+      margin: 40px 16px;
+      padding: 24px 20px 20px;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(15,23,42,0.96);
+      border-radius: 22px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.6);
+      border: 1px solid rgba(248,250,252,0.06);
+      z-index: 1;
+      backdrop-filter: blur(10px);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(127,29,29,0.95);
+      color: #fef9c3;
+      font-size: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 8px 0 4px;
+      text-shadow: 0 0 12px rgba(250,204,21,0.4);
+    }
+
+    .tree {
+      text-align: center;
+      font-size: 22px;
+      margin-top: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #e5e7eb;
+      margin: 6px 0 14px;
+    }
+
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(156,163,175,0.7);
+      background: rgba(17,24,39,0.98);
+      color: var(--white);
+      outline: none;
+      margin-top: 4px;
+      transition: all 0.18s ease;
+    }
+    select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(250,204,21,0.25);
+      background: #020817;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 16px;
+      margin-top: 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    #draw {
+      background: radial-gradient(circle at top, var(--gold), #f97316);
+      color: #111827;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.65);
+    }
+    #draw:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.85);
+    }
+
+    #clearResult {
+      background: none;
+      color: #9ca3af;
+      font-size: 11px;
+      text-decoration: underline;
+      box-shadow: none;
+      padding: 4px 0;
+      margin-top: 6px;
+      width: auto;
+      justify-content: flex-start;
+    }
+    #clearResult:hover {
+      color: var(--gold);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .result {
+      background:
+        radial-gradient(circle at top, rgba(250,204,21,0.18), transparent 70%),
+        rgba(22,101,52,0.98);
+      border: 1px solid rgba(187,247,208,0.9);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 14px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fefce8;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+
+    .error {
+      font-size: 11px;
+      color: #fecaca;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 8px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px dashed rgba(156,163,175,0.45);
+      margin: 14px 0 10px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="badge">🎅 Sekretny Mikołaj – Wasza rodzina</div>
+  <div class="tree">🎄 ✨ 🎁</div>
+  <h1>Świąteczne losowanie</h1>
+  <p class="subtitle">
+    Każdy wybiera swoje imię, zobaczy tylko jedną osobę.
+    Nikt nie wylosuje siebie, każda osoba jest wylosowana tylko raz.
+  </p>
+
+  <div id="app">
+    <p style="font-size:12px; text-align:center; margin-bottom:6px;">
+      Lista uczestników jest stała:
+      <br><b>Wandzia, Ela, Asia, Emilka, Zosia, Wiesio, Sobuś</b>
+    </p>
+
+    <hr>
+
+    <p class="subtitle" style="font-size:12px; margin-bottom:6px;">
+      Podejdź sam/a, wybierz swoje imię, kliknij przycisk i zapamiętaj wynik.
+      Potem ukryj ekran i przekaż urządzenie dalej 🤫
+    </p>
+
+    <select id="personSelect">
+      <option value="">-- wybierz swoje imię --</option>
+    </select>
+
+    <button id="draw">Pokaż, kogo wylosowałem/am 🎁</button>
+    <div id="drawError" class="error"></div>
+
+    <div id="result" class="result hidden"></div>
+    <button id="clearResult" class="hidden">Ukryj wynik i przekaż dalej 🎄</button>
+
+    <p class="hint">
+      Każde imię można użyć tylko raz. Po wylosowaniu imię znika z listy.
+      Dzięki temu nikt nie może sprawdzić więcej niż jednego wyniku ani podglądać innych.
+    </p>
+  </div>
+</div>
+
+<script>
+  // Stała lista uczestników
+  const names = ["Wandzia", "Ela", "Asia", "Emilka", "Zosia", "Wiesio", "Sobuś"];
+
+  const personSelect = document.getElementById('personSelect');
+  const drawBtn = document.getElementById('draw');
+  const drawError = document.getElementById('drawError');
+  const resultDiv = document.getElementById('result');
+  const clearResultBtn = document.getElementById('clearResult');
+
+  let assignments = {};
+  const usedParticipants = new Set();
+  let lastShownParticipant = null;
+
+  // Inicjalizacja po załadowaniu
+  document.addEventListener('DOMContentLoaded', () => {
+    // Uzupełnij listę imion
+    names.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      personSelect.appendChild(opt);
+    });
+
+    // Wygeneruj sekretne pary (derangement)
+    assignments = generateDerangement(names);
+    if (!assignments) {
+      drawError.textContent = "Coś poszło nie tak z losowaniem Mikołaja. Odśwież stronę.";
+      drawBtn.disabled = true;
+    }
+  });
+
+  drawBtn.addEventListener('click', () => {
+    drawError.textContent = "";
+    resultDiv.classList.add('hidden');
+    clearResultBtn.classList.add('hidden');
+
+    const selected = personSelect.value;
+
+    if (!selected) {
+      drawError.textContent = "Wybierz swoje imię z listy 🎄";
+      return;
+    }
+
+    if (!assignments[selected]) {
+      drawError.textContent = "Brak przypisanego losowania dla tej osoby. Odśwież stronę.";
+      return;
+    }
+
+    if (usedParticipants.has(selected)) {
+      drawError.textContent = "To imię już losowało. Nie oszukujemy Mikołaja 🎅";
+      return;
+    }
+
+    const target = assignments[selected];
+
+    resultDiv.textContent = "Wylosowałeś/aś: " + target + " 🎁";
+    resultDiv.classList.remove('hidden');
+    clearResultBtn.classList.remove('hidden');
+
+    usedParticipants.add(selected);
+    lastShownParticipant = selected;
+  });
+
+  clearResultBtn.addEventListener('click', () => {
+    // Ukryj wynik
+    resultDiv.classList.add('hidden');
+    clearResultBtn.classList.add('hidden');
+
+    // Usuń z listy osobę, która już losowała
+    if (lastShownParticipant) {
+      for (let i = 0; i < personSelect.options.length; i++) {
+        if (personSelect.options[i].value === lastShownParticipant) {
+          personSelect.remove(i);
+          break;
+        }
+      }
+    }
+
+    personSelect.value = "";
+    lastShownParticipant = null;
+  });
+
+  // Derangement: nikt nie losuje siebie, każdy dokładnie jedną osobę
+  function generateDerangement(arr) {
+    const n = arr.length;
+    let receivers = arr.slice();
+    let attempts = 0;
+
+    while (attempts < 5000) {
+      shuffle(receivers);
+      let ok = true;
+      for (let i = 0; i < n; i++) {
+        if (receivers[i] === arr[i]) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) {
+        const map = {};
+        for (let i = 0; i < n; i++) {
+          map[arr[i]] = receivers[i];
+        }
+        return map;
+      }
+      attempts++;
+    }
+    return null;
+  }
+
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+</script>
+</body>
+</html>
